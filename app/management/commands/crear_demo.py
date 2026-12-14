@@ -48,4 +48,5 @@ class Command(BaseCommand):
             PlataformaUsuario.objects.get_or_create(usuario=usuario, provider_id=provider_id, defaults={'nombre': nombre})
 
         accion = 'creada' if creado else 'actualizada'
-        self.stdout.write(self.style.SUCCESS(f'Cuenta demo {accion}: usuario "{usuario.username}".'))
+        if opciones.get('verbosity', 1) > 0:
+            self.stdout.write(self.style.SUCCESS(f'Cuenta demo {accion}: usuario "{usuario.username}".'))

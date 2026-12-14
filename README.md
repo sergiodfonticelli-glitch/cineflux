@@ -4,8 +4,8 @@
 
 Aplicación web hecha con **Python, Django y Django REST Framework**. Consulta en vivo la API de **TMDB**, tiene usuarios con listas personales, reseñas, una **API REST propia con autenticación por token** y **50 tests automáticos**.
 
-🔗 **Demo online:** https://cinefluxg6.pythonanywhere.com
-👤 Usuario de prueba: `demo` · Contraseña: `cineflux-demo`
+🔗 **Demo online:** https://sergiodfonticelli.pythonanywhere.com
+👤 Usuario de prueba: `demo` · Contraseña: `cineflux-demo` (puede usar todo el sitio, pero no modificar la cuenta)
 
 ![Inicio de CineFlux](docs/capturas/inicio.png)
 
