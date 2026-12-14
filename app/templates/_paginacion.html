@@ -1,0 +1,12 @@
+{# Botones "anterior / siguiente". Recibe la variable paginas desde la vista. #}
+{% if paginas and paginas.total_paginas > 1 %}
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="Páginas">
+        {% if paginas.anterior %}
+            <a class="btn btn-outline-light" href="{{ paginas.anterior }}"><i class="bi bi-chevron-left"></i> Anterior</a>
+        {% endif %}
+        <span class="text-secondary">Página {{ paginas.pagina }} de {{ paginas.total_paginas }}</span>
+        {% if paginas.siguiente %}
+            <a class="btn btn-outline-light" href="{{ paginas.siguiente }}">Siguiente <i class="bi bi-chevron-right"></i></a>
+        {% endif %}
+    </nav>
+{% endif %}

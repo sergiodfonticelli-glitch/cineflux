@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Borrar usuario{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="panel border-danger">
+                <h1 class="titulo-seccion h2">Borrar usuario</h1>
+                <p>
+                    ¿Seguro que querés borrar a <strong>{{ usuario.username }}</strong>
+                    {% if usuario.email %}({{ usuario.email }}){% endif %}?
+                </p>
+                <p class="text-secondary small">
+                    También se borran su token de la API y sus consultas. Esta acción no se puede deshacer.
+                </p>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Sí, borrar</button>
+                        <a href="{% url 'usuarios' %}" class="btn btn-outline-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

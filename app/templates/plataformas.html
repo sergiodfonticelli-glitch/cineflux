@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Plataformas{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Streaming en Argentina</p>
+    <h1 class="titulo-seccion display-6">Plataformas</h1>
+    <p class="text-secondary">Elegí una plataforma para ver qué películas tiene disponibles en Argentina.
+        {% if user.is_authenticated %}Las que tenés contratadas aparecen marcadas
+        (<a href="{% url 'mis_plataformas' %}" class="link-cine">cambiar</a>).{% endif %}
+    </p>
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+        {% for plat in plataformas %}
+            <div class="col">
+                <a href="{% url 'plataforma' plat.id %}" class="tarjeta-plataforma {% if plat.id in mis_plataformas %}la-tengo{% endif %}">
+                    <img src="{{ plat.logo }}" alt="" loading="lazy">
+                    <span>{{ plat.nombre }}</span>
+                    {% if plat.id in mis_plataformas %}<small class="text-success"><i class="bi bi-check-circle-fill"></i> La tenés</small>{% endif %}
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

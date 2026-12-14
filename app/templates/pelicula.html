@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}{% if p %}{{ p.titulo }}{% else %}Película{% endif %}{% endblock %}
+
+{% block content %}
+{% if error %}
+    <section class="container py-5">
+        <div class="alert alert-warning">{{ error }}</div>
+        <a href="{% url 'inicio' %}" class="link-cine"><i class="bi bi-arrow-left"></i> Volver al inicio</a>
+    </section>
+{% else %}
+
+<section class="ficha-cabecera" {% if p.fondo %}style="background-image: url('{{ p.fondo }}');"{% endif %}>
+    <div class="ficha-velo">
+        <div class="container py-5">
+            <div class="row g-4 align-items-end">
+                <div class="col-5 col-md-3">
+                    {% if p.poster %}
+                        <img src="{{ p.poster }}" alt="Póster de {{ p.titulo }}" class="img-fluid rounded-3 shadow-lg">
+                    {% else %}
+                        <div class="sin-poster rounded-3"><i class="bi bi-film"></i></div>
+                    {% endif %}
+                </div>
+                <div class="col-md-9">
+                    <h1 class="titulo-hero ficha-titulo">{{ p.titulo }} {% if p.anio %}<span class="text-secondary">({{ p.anio }})</span>{% endif %}</h1>
+                    {% if p.titulo_original and p.titulo_original != p.titulo %}
+                        <p class="text-secondary mb-2">{{ p.titulo_original }}</p>
+                    {% endif %}
+                    <p class="mb-2">
+                        {% if p.puntaje %}<span class="puntaje"><i class="bi bi-star-fill"></i> {{ p.puntaje }}/10</span> <small class="text-secondary">TMDB ({{ p.votos }} votos)</small> · {% endif %}
+                        {% if promedio %}<a href="#resenas" class="puntaje-cineflux"><i class="bi bi-people-fill"></i> {{ promedio|floatformat:1 }}/5</a> <small class="text-secondary">CineFlux ({{ cantidad_resenas }})</small> · {% endif %}
+                        {% if p.duracion %}{{ p.duracion }} min · {% endif %}
+                        {{ p.generos|join:", " }}
+                    </p>
+                    {% if p.directores %}
+                        <p class="mb-3">Dirección: <strong>{{ p.directores|join:", " }}</strong></p>
+                    {% endif %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if p.trailer %}
+                            <a href="{{ p.trailer }}" target="_blank" rel="noopener" class="btn btn-outline-light"><i class="bi bi-play-circle"></i> Ver tráiler</a>
+                        {% endif %}
+                        {% if user.is_authenticated %}
+                            <form method="POST" action="{% url 'guardar_pelicula' p.id %}">
+                                {% csrf_token %}
+                                {% if en_mi_lista %}
+                                    <button class="btn btn-outline-light" type="submit"><i class="bi bi-bookmark-check-fill"></i> En mi lista (quitar)</button>
+                                {% else %}
+                                    <button class="btn btn-cine" type="submit"><i class="bi bi-bookmark-plus"></i> Agregar a mi lista</button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <a href="{% url 'loguearse' %}?next={{ request.path|urlencode }}" class="btn btn-cine"><i class="bi bi-bookmark-plus"></i> Agregar a mi lista</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container mt-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            {% if p.frase %}<p class="fst-italic text-secondary">"{{ p.frase }}"</p>{% endif %}
+            <h2 class="titulo-seccion h3">Sinopsis</h2>
+            <p>{{ p.resumen|default:"Todavía no hay una sinopsis en castellano para esta película." }}</p>
+
+            {% if p.reparto %}
+                <h2 class="titulo-seccion h3 mt-4">Reparto principal</h2>
+                <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-3">
+                    {% for actor in p.reparto %}
+                        <div class="col text-center">
+                            {% if actor.foto %}
+                                <img src="{{ actor.foto }}" alt="{{ actor.nombre }}" class="foto-actor" loading="lazy">
+                            {% else %}
+                                <div class="foto-actor sin-foto"><i class="bi bi-person"></i></div>
+                            {% endif %}
+                            <div class="small mt-1 fw-semibold">{{ actor.nombre }}</div>
+                            <div class="small text-secondary">{{ actor.personaje }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel donde-ver">
+                <h2 class="titulo-seccion h3 mb-1"><i class="bi bi-tv"></i> Dónde verla en Argentina</h2>
+
+                {% if user.is_authenticated and tiene_plataformas %}
+                    {% if puedo_verla %}
+                        <div class="alert alert-success py-2 my-3"><i class="bi bi-check-circle"></i> ¡La podés ver con tus plataformas!</div>
+                    {% else %}
+                        <div class="alert alert-secondary py-2 my-3">No está incluida en tus plataformas.</div>
+                    {% endif %}
+                {% elif user.is_authenticated %}
+                    <p class="small text-secondary my-2">
+                        <a href="{% url 'mis_plataformas' %}" class="link-cine">Elegí tus plataformas</a> y te avisamos si la podés ver con lo que ya pagás.
+                    </p>
+                {% endif %}
+
+                {% if cines == 'en_cines' %}
+                    <div class="aviso-cines mt-3">
+                        <div class="fw-semibold"><i class="bi bi-film"></i> En cines ahora</div>
+                        <small class="text-secondary d-block mb-2">
+                            Estrenada en Argentina{% if p.estreno_cines_ar %} el {{ p.estreno_cines_ar|date:"d/m/Y" }}{% endif %}.
+                            Consultá horarios y comprá entradas en:
+                        </small>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for nombre, url in cadenas_de_cine %}
+                                <a href="{{ url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light">{{ nombre }} <i class="bi bi-box-arrow-up-right"></i></a>
+                            {% endfor %}
+                        </div>
+                        <small class="text-secondary d-block mt-2">Cada cine decide qué películas proyecta y en qué horarios.</small>
+                    </div>
+                {% elif cines == 'proximamente' %}
+                    <div class="aviso-cines mt-3">
+                        <div class="fw-semibold"><i class="bi bi-calendar-event"></i> Próximamente en cines</div>
+                        <small class="text-secondary">Se estrena en Argentina el {{ p.estreno_cines_ar|date:"d/m/Y" }}.</small>
+                    </div>
+                {% endif %}
+
+                {% for grupo, lista in p.donde_ver %}
+                    <h3 class="h6 mt-3 text-secondary text-uppercase">{{ grupo }}</h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for plat in lista %}
+                            <a href="{% url 'plataforma' plat.id %}" class="chip-plataforma {% if plat.la_tengo %}la-tengo{% endif %}" title="Ver más películas en {{ plat.nombre }}">
+                                <img src="{{ plat.logo }}" alt="">
+                                {{ plat.nombre }}
+                                {% if plat.la_tengo %}<i class="bi bi-check-circle-fill"></i>{% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% empty %}
+                    {% if cines == 'en_cines' %}
+                        <p class="mt-3 mb-0 small text-secondary">Todavía no está en plataformas: por ahora solo se puede ver en cines.</p>
+                    {% elif cines == 'proximamente' %}
+                        <p class="mt-3 mb-0 small text-secondary">Cuando llegue a alguna plataforma, va a aparecer acá.</p>
+                    {% elif not extras %}
+                        <p class="mt-3 mb-0">
+                            Por ahora no figura en ninguna plataforma de Argentina.
+                            ¿Sabés dónde verla? <a href="{% url 'contacto' %}" class="link-cine">Avisanos</a>.
+                        </p>
+                    {% endif %}
+                {% endfor %}
+
+                {% if extras %}
+                    <h3 class="h6 mt-3 text-secondary text-uppercase">Otras opciones legales</h3>
+                    <ul class="list-unstyled mb-0">
+                        {% for extra in extras %}
+                            <li class="mb-1">
+                                <a href="{{ extra.url }}" target="_blank" rel="noopener" class="link-cine">{{ extra.plataforma }}</a>
+                                <span class="badge text-bg-secondary">{{ extra.get_tipo_display }}</span>
+                                {% if extra.nota %}<small class="text-secondary">{{ extra.nota }}</small>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if p.link_donde_ver %}
+                    <a href="{{ p.link_donde_ver }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-sm w-100 mt-4">
+                        Ver enlaces a cada plataforma <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                {% endif %}
+                <p class="atribucion mt-3 mb-0">Datos de disponibilidad provistos por JustWatch.</p>
+            </div>
+        </div>
+    </div>
+
+    {# ---------------- Reseñas de los usuarios ---------------- #}
+    <section id="resenas" class="mt-5">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+            <h2 class="titulo-seccion h3 mb-0">Reseñas de CineFlux</h2>
+            {% if promedio %}
+                <span class="puntaje-cineflux fs-5">{{ promedio|floatformat:1 }} / 5</span>
+                <small class="text-secondary">{{ cantidad_resenas }} reseña{{ cantidad_resenas|pluralize }}</small>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="panel">
+                    {% if user.is_authenticated %}
+                        <h3 class="h6 text-uppercase text-secondary">{% if mi_resena %}Editar tu reseña{% else %}Dejá tu reseña{% endif %}</h3>
+                        <form method="POST" action="{% url 'guardar_resena' p.id %}">
+                            {% csrf_token %}
+                            {{ form_resena|crispy }}
+                            <button type="submit" class="btn btn-cine btn-sm">{% if mi_resena %}Guardar cambios{% else %}Publicar reseña{% endif %}</button>
+                        </form>
+                    {% else %}
+                        <p class="mb-0"><a href="{% url 'loguearse' %}?next={{ request.path|urlencode }}" class="link-cine">Ingresá</a> para dejar tu reseña.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-7">
+                {% for r in resenas %}
+                    <div class="caja-info mb-3 {% if r.usuario == user %}mi-resena{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="estrellas" aria-label="{{ r.puntaje }} de 5 estrellas">{{ r.estrellas }}</span>
+                                <strong class="ms-2">{{ r.usuario.username }}</strong>
+                                {% if r.usuario == user %}<span class="badge text-bg-secondary">vos</span>{% endif %}
+                            </div>
+                            <small class="text-secondary text-nowrap">{{ r.fecha_modificacion|date:"d/m/Y" }}</small>
+                        </div>
+                        {% if r.comentario %}<p class="mb-0 mt-2">{{ r.comentario|linebreaksbr }}</p>{% endif %}
+                        {% if r.usuario == user or user.is_staff %}
+                            <form method="POST" action="{% url 'borrar_resena' r.id %}" class="mt-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link btn-sm p-0 text-danger"><i class="bi bi-trash"></i> Borrar</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="vacio">Todavía nadie dejó una reseña. ¡Sé el primero!</div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# ---------------- Recomendadas ---------------- #}
+    {% if p.recomendadas %}
+        <section class="mt-5">
+            <h2 class="titulo-seccion h3 mb-3">Si te gustó esta, mirá…</h2>
+            <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+                {% for peli in p.recomendadas %}
+                    {% include '_tarjeta.html' with peli=peli %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

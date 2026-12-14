@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis plataformas{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Personalizá CineFlux</p>
+    <h1 class="titulo-seccion display-6">Mis plataformas</h1>
+    <p class="text-secondary">
+        Marcá los servicios que tenés contratados. En cada película te vamos a avisar si la podés ver con ellos.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3">
+            {% for plat in plataformas %}
+                <div class="col">
+                    <input type="checkbox" class="btn-check" name="plataformas" value="{{ plat.id }}"
+                           id="plat-{{ plat.id }}" {% if plat.id in mis_plataformas %}checked{% endif %}>
+                    <label class="tarjeta-plataforma seleccionable" for="plat-{{ plat.id }}">
+                        <img src="{{ plat.logo }}" alt="" loading="lazy">
+                        <span>{{ plat.nombre }}</span>
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="barra-guardar">
+            <button type="submit" class="btn btn-cine btn-lg"><i class="bi bi-check2"></i> Guardar mis plataformas</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

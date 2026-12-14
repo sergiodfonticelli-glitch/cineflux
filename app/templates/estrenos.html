@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Estrenos{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Consulta a la API de TMDB · Argentina</p>
+    <h1 class="titulo-seccion display-6">Estrenos</h1>
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    <h2 class="titulo-seccion h3 mt-4 mb-3"><i class="bi bi-film"></i> En cines ahora</h2>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+        {% for peli in en_cines %}
+            {% include '_tarjeta.html' with peli=peli %}
+        {% empty %}
+            {% if not error %}<div class="col-12"><div class="vacio">No hay datos de cartelera por ahora.</div></div>{% endif %}
+        {% endfor %}
+    </div>
+
+    <h2 class="titulo-seccion h3 mt-5 mb-3"><i class="bi bi-calendar-event"></i> Próximamente</h2>
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+        {% for peli in proximos %}
+            <div class="col">
+                <a href="{% url 'pelicula' peli.id %}" class="tarjeta-peli d-block">
+                    {% if peli.poster %}
+                        <img src="{{ peli.poster }}" alt="Póster de {{ peli.titulo }}" loading="lazy">
+                    {% else %}
+                        <div class="sin-poster"><i class="bi bi-film"></i></div>
+                    {% endif %}
+                    <div class="p-2">
+                        <h3 class="h6 mb-1">{{ peli.titulo }}</h3>
+                        <small class="fecha-estreno"><i class="bi bi-calendar3"></i> {% if peli.fecha %}{{ peli.fecha|date:"d/m/Y" }}{% else %}Sin fecha{% endif %}</small>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            {% if not error %}<div class="col-12"><div class="vacio">No hay próximos estrenos informados.</div></div>{% endif %}
+        {% endfor %}
+    </div>
+    <p class="atribucion mt-3">Fechas de estreno según TMDB.</p>
+</section>
+{% endblock %}

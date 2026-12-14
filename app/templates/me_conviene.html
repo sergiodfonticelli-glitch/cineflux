@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block titulo %}¿Qué plataforma me conviene?{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <a href="{% url 'mi_lista' %}" class="link-cine small"><i class="bi bi-arrow-left"></i> Volver a Mi lista</a>
+    <p class="etiqueta mt-3">Según tu lista</p>
+    <h1 class="titulo-seccion display-6">¿Qué plataforma me conviene?</h1>
+    <p class="text-secondary">
+        Revisamos en qué plataformas están <strong>incluidas o gratis</strong> en Argentina las películas de tu lista
+        {% if incluir_vistas %}(todas, también las que ya viste){% else %}que todavía no viste{% endif %},
+        para que sepas qué servicio te conviene contratar.
+        {% if incluir_vistas %}
+            <a href="{% url 'me_conviene' %}" class="link-cine">Ver solo las pendientes</a>
+        {% else %}
+            <a href="?todas=1" class="link-cine">Incluir también las que ya viste</a>
+        {% endif %}
+    </p>
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% elif not peliculas %}
+        <div class="vacio">
+            {% if incluir_vistas %}Tu lista está vacía.{% else %}No tenés películas pendientes en tu lista.{% endif %}
+            <a href="{% url 'catalogo' %}" class="link-cine">Buscá películas</a> y agregalas a tu lista para ver qué plataforma te conviene.
+        </div>
+    {% elif resultado %}
+
+        {% with ganadora=resultado.ranking.0 %}
+        {% if ganadora %}
+            <div class="panel ganadora mb-4">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <img src="{{ ganadora.plataforma.logo }}" alt="" class="logo-grande">
+                    <div>
+                        <p class="etiqueta mb-1">Te conviene</p>
+                        <h2 class="titulo-seccion mb-1">{{ ganadora.plataforma.nombre }}</h2>
+                        <p class="mb-0">Con <strong>{{ ganadora.plataforma.nombre }}</strong> ves
+                            <strong>{{ ganadora.peliculas|length }} de {{ total }}</strong> películas de tu lista.
+                            {% if ganadora.plataforma.id in mis_plataformas %}<span class="badge text-bg-success">¡Ya la tenés!</span>{% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% if resultado.combinacion %}
+                    <hr>
+                    <p class="mb-0"><i class="bi bi-plus-circle"></i> Si sumás
+                        <strong>{{ resultado.combinacion.plataformas.1.nombre }}</strong>, con las dos ves
+                        <strong>{{ resultado.combinacion.total }} de {{ total }}</strong>.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <h2 class="titulo-seccion h3 mb-3">Todas las plataformas</h2>
+        {% for fila in resultado.ranking %}
+            <div class="fila-conviene {% if fila.plataforma.id in mis_plataformas %}la-tengo{% endif %}">
+                <img src="{{ fila.plataforma.logo }}" alt="" class="logo-chico">
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between gap-2">
+                        <strong>{{ fila.plataforma.nombre }}
+                            {% if fila.plataforma.id in mis_plataformas %}<span class="badge text-bg-success">La tenés</span>{% endif %}
+                        </strong>
+                        <span class="text-nowrap">{{ fila.peliculas|length }} de {{ total }}</span>
+                    </div>
+                    <div class="barra"><div style="width: {% widthratio fila.peliculas|length total 100 %}%"></div></div>
+                    <small class="text-secondary">
+                        {% for item in fila.peliculas %}{{ item.titulo }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                    </small>
+                </div>
+            </div>
+        {% empty %}
+            <div class="vacio">Ninguna de tus películas está incluida en una plataforma de suscripción en Argentina.</div>
+        {% endfor %}
+
+        {% if resultado.sin_plataforma %}
+            <h2 class="titulo-seccion h4 mt-4">No están incluidas en ninguna plataforma</h2>
+            <p class="text-secondary small">Por ahora solo se pueden alquilar, comprar o no están disponibles en Argentina.</p>
+            <ul class="list-unstyled">
+                {% for item in resultado.sin_plataforma %}
+                    <li><a href="{% url 'pelicula' item.tmdb_id %}" class="link-cine">{{ item.titulo }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <p class="atribucion mt-4">Datos de disponibilidad provistos por JustWatch a través de TMDB.</p>
+    {% endif %}
+</section>
+{% endblock %}

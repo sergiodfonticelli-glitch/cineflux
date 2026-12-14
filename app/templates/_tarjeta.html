@@ -1,0 +1,17 @@
+{# Tarjeta de una película. Se usa con: {% include '_tarjeta.html' with peli=peli %} #}
+<div class="col">
+    <a href="{% url 'pelicula' peli.id %}" class="tarjeta-peli d-block">
+        {% if peli.poster %}
+            <img src="{{ peli.poster }}" alt="Póster de {{ peli.titulo }}" loading="lazy">
+        {% else %}
+            <div class="sin-poster"><i class="bi bi-film"></i></div>
+        {% endif %}
+        <div class="p-2">
+            <h3 class="h6 mb-1">{{ peli.titulo }}</h3>
+            <small class="text-secondary">
+                {{ peli.anio|default:"—" }}
+                {% if peli.puntaje %} · <span class="puntaje"><i class="bi bi-star-fill"></i> {{ peli.puntaje }}</span>{% endif %}
+            </small>
+        </div>
+    </a>
+</div>

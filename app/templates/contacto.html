@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Contacto{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <div class="panel">
+                <h1 class="titulo-seccion">Envianos tu consulta</h1>
+                <p class="text-secondary">Preguntas, problemas con tu cuenta o avisarnos dónde ver una película que no figura.</p>
+
+                <form action="{% url 'contacto' %}" method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-cine w-100 mt-2"><i class="bi bi-send"></i> Enviar consulta</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <h2 class="titulo-seccion h3">Mis consultas</h2>
+            {% if user.is_authenticated %}
+                {% for consulta in mis_consultas %}
+                    <div class="caja-info mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ consulta.get_asunto_display }}</strong>
+                            {% if consulta.respondida %}
+                                <span class="badge text-bg-success">Respondida</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">Pendiente</span>
+                            {% endif %}
+                        </div>
+                        <p class="mb-1 mt-2">{{ consulta.mensaje|linebreaksbr }}</p>
+                        <small class="text-secondary">{{ consulta.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                    </div>
+                {% empty %}
+                    <p class="text-secondary">Todavía no enviaste consultas.</p>
+                {% endfor %}
+            {% else %}
+                <p class="text-secondary">
+                    <a href="{% url 'loguearse' %}" class="link-cine">Ingresá</a> para ver el historial de tus consultas.
+                    También podés enviar una sin cuenta.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

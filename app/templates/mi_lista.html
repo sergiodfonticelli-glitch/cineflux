@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi lista{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Usa nuestra API REST: /api/mi-lista/</p>
+    <h1 class="titulo-seccion display-6">Mi lista</h1>
+    <p class="text-secondary">
+        Las películas que guardaste para ver. Los botones "Vista" y "Quitar" le hablan a la API con
+        <code>fetch()</code> (PATCH y DELETE) sin recargar la página.
+    </p>
+
+    {% if peliculas %}
+        <a href="{% url 'me_conviene' %}" class="panel d-flex align-items-center gap-3 mb-4 text-reset text-decoration-none aviso-conviene">
+            <i class="bi bi-lightbulb fs-2 text-warning"></i>
+            <div>
+                <strong>¿Qué plataforma me conviene?</strong><br>
+                <small class="text-secondary">Calculamos con qué servicio ves más películas de tu lista.</small>
+            </div>
+            <i class="bi bi-chevron-right ms-auto"></i>
+        </a>
+    {% endif %}
+
+    <div id="aviso" class="alert d-none" role="status"></div>
+
+    <div class="row row-cols-1 row-cols-md-2 g-3" id="lista">
+        {% for item in peliculas %}
+            <div class="col" id="item-{{ item.id }}">
+                <div class="item-lista {% if item.vista %}vista{% endif %}">
+                    <a href="{% url 'pelicula' item.tmdb_id %}">
+                        {% if item.poster %}
+                            <img src="{{ item.poster }}" alt="Póster de {{ item.titulo }}" loading="lazy">
+                        {% else %}
+                            <div class="sin-poster"><i class="bi bi-film"></i></div>
+                        {% endif %}
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h2 class="h5 mb-1"><a href="{% url 'pelicula' item.tmdb_id %}" class="text-reset">{{ item.titulo }}</a></h2>
+                        <small class="text-secondary">{{ item.anio|default:"—" }} · Agregada el {{ item.fecha_agregada|date:"d/m/Y" }}</small>
+                        <div class="mt-auto pt-3 d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-success boton-vista" data-id="{{ item.id }}" data-vista="{{ item.vista|yesno:'true,false' }}">
+                                {% if item.vista %}<i class="bi bi-check2-circle"></i> Vista{% else %}<i class="bi bi-circle"></i> Marcar como vista{% endif %}
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger boton-quitar" data-id="{{ item.id }}">
+                                <i class="bi bi-trash"></i> Quitar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="vacio" class="vacio {% if peliculas %}d-none{% endif %}">
+        Tu lista está vacía. <a href="{% url 'inicio' %}" class="link-cine">Buscá una película</a> y tocá "Agregar a mi lista".
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Token CSRF: DRF lo exige cuando usamos la sesión del navegador
+    const CSRF = '{{ csrf_token }}';
+    const aviso = document.getElementById('aviso');
+
+    function mostrarAviso(texto, tipo) {
+        aviso.className = 'alert alert-' + tipo;
+        aviso.textContent = texto;
+    }
+
+    // Llama a nuestra API REST
+    async function llamarApi(metodo, id, datos) {
+        const opciones = {
+            method: metodo,
+            headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' },
+        };
+        if (datos) opciones.body = JSON.stringify(datos);
+        const respuesta = await fetch('/api/mi-lista/' + id + '/', opciones);
+        if (!respuesta.ok) throw new Error('Error ' + respuesta.status);
+        return respuesta.status === 204 ? null : respuesta.json();
+    }
+
+    // PATCH: marcar / desmarcar como vista
+    document.querySelectorAll('.boton-vista').forEach(function (boton) {
+        boton.addEventListener('click', async function () {
+            const nuevaVista = boton.dataset.vista !== 'true';
+            try {
+                await llamarApi('PATCH', boton.dataset.id, { vista: nuevaVista });
+                boton.dataset.vista = nuevaVista;
+                boton.innerHTML = nuevaVista
+                    ? '<i class="bi bi-check2-circle"></i> Vista'
+                    : '<i class="bi bi-circle"></i> Marcar como vista';
+                boton.closest('.item-lista').classList.toggle('vista', nuevaVista);
+            } catch (error) {
+                mostrarAviso('No se pudo actualizar (' + error.message + ').', 'danger');
+            }
+        });
+    });
+
+    // DELETE: quitar de la lista
+    document.querySelectorAll('.boton-quitar').forEach(function (boton) {
+        boton.addEventListener('click', async function () {
+            try {
+                await llamarApi('DELETE', boton.dataset.id);
+                document.getElementById('item-' + boton.dataset.id).remove();
+                mostrarAviso('Película quitada de tu lista.', 'info');
+                if (!document.querySelector('#lista .col')) {
+                    document.getElementById('vacio').classList.remove('d-none');
+                }
+            } catch (error) {
+                mostrarAviso('No se pudo quitar (' + error.message + ').', 'danger');
+            }
+        });
+    });
+</script>
+{% endblock %}

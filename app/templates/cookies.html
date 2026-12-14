@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cookies y sesiones{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Cookies y sesiones de usuario</p>
+    <h1 class="titulo-seccion display-6">¿Qué guarda CineFlux en tu navegador?</h1>
+    <p class="text-secondary">
+        Una <strong>cookie</strong> es un dato chico que el servidor le pide al navegador que guarde y que el navegador
+        devuelve en cada visita. La <strong>sesión</strong> se guarda en el servidor (tabla <code>django_session</code>)
+        y el navegador solo tiene la cookie <code>sessionid</code> con su clave.
+        También podés verlas con <kbd>F12</kbd> → Aplicación → Cookies.
+    </p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="dato h-100">
+                <span class="numero">{{ visitas }}</span>
+                <span>visitas a esta página en tu sesión</span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dato h-100">
+                <span class="numero fs-4">{{ ultima_visita|default:"Primera vez" }}</span>
+                <span>cookie <code>ultima_visita</code></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dato h-100">
+                <span class="numero fs-4">{% if user.is_authenticated %}{{ user.username }}{% else %}Anónimo{% endif %}</span>
+                <span>usuario de la sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h2 class="titulo-seccion h3">Cookies que mandó tu navegador</h2>
+            <div class="table-responsive panel p-0">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Nombre</th><th>Valor</th></tr></thead>
+                    <tbody>
+                        {% for nombre, valor in cookies_navegador %}
+                            <tr>
+                                <td><code>{{ nombre }}</code></td>
+                                <td class="font-monospace small text-break">{{ valor }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-secondary">Todavía no hay cookies. Recargá la página (F5).</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <ul class="small text-secondary mt-2">
+                <li><code>sessionid</code>: clave de tu sesión. Es <em>HttpOnly</em>: JavaScript no la puede leer.</li>
+                <li><code>csrftoken</code>: protege los formularios contra envíos falsos ({% templatetag openblock %} csrf_token {% templatetag closeblock %}).</li>
+                <li><code>ultima_visita</code>: cookie propia creada con <code>response.set_cookie()</code>.</li>
+            </ul>
+        </div>
+
+        <div class="col-lg-6">
+            <h2 class="titulo-seccion h3">Tu sesión</h2>
+            <div class="panel">
+                <p class="mb-1"><strong>Clave de sesión:</strong>
+                    <span class="font-monospace small">{{ session_key|default:"(se crea al guardar algo en la sesión; recargá)" }}</span>
+                </p>
+                <p class="mb-3"><strong>Vence:</strong> {{ expira|date:"d/m/Y H:i:s" }}</p>
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Dato guardado en la sesión</th><th>Valor</th></tr></thead>
+                    <tbody>
+                        {% for clave, valor in datos_sesion %}
+                            <tr><td><code>{{ clave }}</code></td><td class="small text-break">{{ valor }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <p class="small text-secondary mt-2 mb-0">
+                    <code>_auth_user_id</code> es el ID del usuario logueado: así Django sabe quién sos en cada página.
+                </p>
+            </div>
+
+            <h2 class="titulo-seccion h3 mt-4">Cookies visibles para JavaScript</h2>
+            <pre class="codigo" id="cookies-js"></pre>
+        </div>
+    </div>
+
+    {% if sesiones_activas is not None %}
+        <h2 class="titulo-seccion h3 mt-5">Sesiones activas en el servidor <small class="text-secondary fs-6">(solo staff)</small></h2>
+        <div class="table-responsive panel p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Clave</th><th>Usuario</th><th>Vence</th><th></th></tr></thead>
+                <tbody>
+                    {% for s in sesiones_activas %}
+                        <tr>
+                            <td class="font-monospace small">{{ s.clave }}</td>
+                            <td>{{ s.usuario.username|default:"Anónimo" }}</td>
+                            <td>{{ s.expira|date:"d/m/Y H:i" }}</td>
+                            <td>{% if s.es_la_mia %}<span class="badge text-bg-secondary">esta sesión</span>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // document.cookie NO muestra sessionid porque es HttpOnly
+    document.getElementById('cookies-js').textContent =
+        'document.cookie = "' + document.cookie + '"';
+</script>
+{% endblock %}

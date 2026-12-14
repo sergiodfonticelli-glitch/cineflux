@@ -1,0 +1,38 @@
+{# Barra para ordenar y filtrar. Recibe "form" (FiltrosForm) desde la vista. Se envía por GET. #}
+{% if form %}
+<form method="GET" class="panel filtros mb-4" role="search" aria-label="Ordenar y filtrar películas">
+    <div class="d-flex justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-grow-1">
+            <label for="{{ form.orden.id_for_label }}" class="text-nowrap small text-secondary mb-0"><i class="bi bi-sort-down"></i> Ordenar por</label>
+            {{ form.orden }}
+        </div>
+        <button class="btn btn-sm btn-outline-light text-nowrap" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mas-filtros" aria-expanded="{% if form.cantidad_activos %}true{% else %}false{% endif %}" aria-controls="mas-filtros">
+            <i class="bi bi-funnel"></i> Filtros
+            {% if form.cantidad_activos %}<span class="badge text-bg-danger">{{ form.cantidad_activos }}</span>{% endif %}
+        </button>
+    </div>
+
+    <div class="collapse {% if form.cantidad_activos or form.errors %}show{% endif %}" id="mas-filtros">
+        {% if form.non_field_errors %}
+            <div class="alert alert-warning py-2 mt-3 mb-0">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+        <div class="row g-3 mt-1">
+            {% for campo in form %}
+                {% if campo.name != 'orden' %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <label for="{{ campo.id_for_label }}" class="form-label small text-secondary mb-1">{{ campo.label }}</label>
+                        {{ campo }}
+                        {% for error in campo.errors %}<div class="small text-danger">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-sm btn-cine"><i class="bi bi-check2"></i> Aplicar</button>
+        <a href="{{ request.path }}" class="btn btn-sm btn-outline-light">Limpiar</a>
+    </div>
+</form>
+{% endif %}

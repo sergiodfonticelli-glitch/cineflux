@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi token{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Autenticación por Token (Django REST Framework)</p>
+    <h1 class="titulo-seccion display-6">Tu token de la API</h1>
+    <p class="text-secondary">
+        El token es una clave que identifica a tu usuario cuando usás la API desde otro programa
+        (Postman, curl, una app de celular) sin pasar por el formulario de ingreso.
+        Se guarda en la tabla <code>authtoken_token</code> y se crea al registrarte o ingresar.
+    </p>
+
+    <div class="panel mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-8">
+                <label for="token" class="form-label">Token de <strong>{{ user.username }}</strong></label>
+                <div class="input-group">
+                    <input id="token" class="form-control font-monospace" value="{{ token.key }}" readonly>
+                    <button class="btn btn-outline-light" type="button" id="copiar"><i class="bi bi-clipboard"></i> Copiar</button>
+                </div>
+                <small class="text-secondary">Creado el {{ token.created|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <form method="POST" action="{% url 'regenerar_token' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-warning"><i class="bi bi-arrow-repeat"></i> Generar uno nuevo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="titulo-seccion h3">Cómo usarlo</h2>
+    <div class="panel mb-4">
+        <p class="mb-2">1. Obtener el token enviando usuario y contraseña:</p>
+        <pre class="codigo">curl -X POST {{ url_token }} -d "username={{ user.username }}&amp;password=TU_CONTRASEÑA"</pre>
+        <p class="mb-2">2. Ver tu lista mandando el token en el encabezado <code>Authorization</code>:</p>
+        <pre class="codigo">curl {{ url_api }} -H "Authorization: Token {{ token.key }}"</pre>
+        <p class="mb-2">3. Agregar una película a tu lista (603 es el ID de "Matrix" en TMDB):</p>
+        <pre class="codigo">curl -X POST {{ url_api }} -H "Authorization: Token {{ token.key }}" -d "tmdb_id=603&amp;titulo=Matrix&amp;anio=1999"</pre>
+        <p class="mb-0 text-secondary small">Sin token (o sin sesión iniciada) la API responde 401: cada usuario solo puede ver y modificar su propia lista.</p>
+    </div>
+
+    {% if todos_los_tokens %}
+        <h2 class="titulo-seccion h3">Tokens de todos los usuarios <small class="text-secondary fs-6">(solo staff)</small></h2>
+        <div class="table-responsive panel p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Usuario</th><th>Token</th><th>Creado</th></tr>
+                </thead>
+                <tbody>
+                    {% for t in todos_los_tokens %}
+                        <tr>
+                            <td>{{ t.user.username }}</td>
+                            <td class="font-monospace small">{{ t.key }}</td>
+                            <td>{{ t.created|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('copiar').addEventListener('click', function () {
+        const campo = document.getElementById('token');
+        navigator.clipboard.writeText(campo.value).then(() => {
+            this.innerHTML = '<i class="bi bi-check2"></i> Copiado';
+        });
+    });
+</script>
+{% endblock %}

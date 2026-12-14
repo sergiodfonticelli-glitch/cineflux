@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Nosotros{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+            <p class="etiqueta">Quiénes somos</p>
+            <h1 class="titulo-seccion display-5">Somos CineFlux</h1>
+            <p class="lead">
+                CineFlux nació de una pregunta que todos nos hicimos alguna vez: <em>"¿dónde puedo ver esta película?"</em>.
+                Con tantas plataformas de streaming, encontrar una película se volvió más difícil que elegirla.
+            </p>
+            <p>
+                Por eso armamos una guía que reúne la información de cada película y te dice en qué servicios
+                podés verla <strong>de forma legal</strong> en Argentina: por suscripción, alquiler, compra o gratis.
+                El sitio está hecho con <strong>Python</strong> y <strong>Django</strong>, consulta la API de
+                <strong>TMDB</strong> y ofrece su propia API con <strong>Django REST Framework</strong>.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="caja-info h-100">
+                        <i class="bi bi-bullseye"></i>
+                        <h2 class="h5">Misión</h2>
+                        <p class="mb-0">Que encontrar dónde ver una película sea fácil, rápido y gratis.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="caja-info h-100">
+                        <i class="bi bi-eye"></i>
+                        <h2 class="h5">Visión</h2>
+                        <p class="mb-0">Ser la cartelera online de referencia para nuestra comunidad.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="caja-info h-100">
+                        <i class="bi bi-shield-check"></i>
+                        <h2 class="h5">Siempre legal</h2>
+                        <p class="mb-0">Solo mostramos plataformas oficiales. Nada de sitios piratas.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="caja-info h-100">
+                        <i class="bi bi-people"></i>
+                        <h2 class="h5">Comunidad</h2>
+                        <p class="mb-0">Si sabés dónde ver una película que no figura, avisanos desde Contacto.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="titulo-seccion mt-5 mb-3">El equipo</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <div class="caja-info text-center h-100">
+                <i class="bi bi-person-circle fs-1"></i>
+                <h3 class="h6 mt-2 mb-0">Sergio Fonticelli</h3>
+                <small class="text-secondary">Desarrollo</small>
+            </div>
+        </div>
+        <div class="col">
+            <div class="caja-info text-center h-100">
+                <i class="bi bi-person-circle fs-1"></i>
+                <h3 class="h6 mt-2 mb-0">Kennet Iparraguirre Cuevas</h3>
+                <small class="text-secondary">Desarrollo</small>
+            </div>
+        </div>
+        <div class="col">
+            <div class="caja-info text-center h-100">
+                <i class="bi bi-person-circle fs-1"></i>
+                <h3 class="h6 mt-2 mb-0">Fabrizio Tiziano Olivera</h3>
+                <small class="text-secondary">Desarrollo</small>
+            </div>
+        </div>
+        <div class="col">
+            <div class="caja-info text-center h-100">
+                <i class="bi bi-person-circle fs-1"></i>
+                <h3 class="h6 mt-2 mb-0">Franco Donatiello</h3>
+                <small class="text-secondary">Desarrollo</small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if texto %}"{{ texto }}"{% else %}Buscar{% endif %}{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Consulta a la API de TMDB</p>
+    <h1 class="titulo-seccion display-6">Buscar películas</h1>
+
+    <form method="GET" class="buscador-grande my-4" role="search">
+        <input type="search" name="q" value="{{ texto }}" class="form-control form-control-lg" placeholder="Título de la película" aria-label="Buscar película" required>
+        <button class="btn btn-cine btn-lg" type="submit"><i class="bi bi-search"></i> Buscar</button>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% elif texto %}
+        {% if peliculas %}
+            <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+                {% for peli in peliculas %}
+                    {% include '_tarjeta.html' with peli=peli %}
+                {% endfor %}
+            </div>
+            {% include '_paginacion.html' %}
+        {% else %}
+            <div class="vacio">No encontramos películas con "{{ texto }}". Probá con otro título.</div>
+        {% endif %}
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ nombre }}{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <a href="{% url 'plataformas' %}" class="link-cine small"><i class="bi bi-arrow-left"></i> Todas las plataformas</a>
+    <div class="d-flex align-items-center gap-3 my-3">
+        {% if logo %}<img src="{{ logo }}" alt="" class="logo-grande">{% endif %}
+        <div>
+            <h1 class="titulo-seccion display-6 mb-0">¿Qué hay en {{ nombre }}?</h1>
+            <p class="text-secondary mb-0">
+                Películas disponibles en Argentina. Usá los filtros para ordenarlas o elegir alquiler y compra.
+                {% if la_tengo %}<span class="badge text-bg-success">La tenés contratada</span>{% endif %}
+            </p>
+        </div>
+    </div>
+
+    {% include '_filtros.html' %}
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+        {% for peli in peliculas %}
+            {% include '_tarjeta.html' with peli=peli %}
+        {% empty %}
+            {% if not error %}
+                <div class="col-12"><div class="vacio">No hay películas con esos filtros en esta plataforma.</div></div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% include '_paginacion.html' %}
+</section>
+{% endblock %}

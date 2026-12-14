@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inicio{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container py-5">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-9">
+                <p class="etiqueta">Guía de películas para Argentina</p>
+                <h1 class="titulo-hero">¿Dónde la puedo ver?</h1>
+                <p class="lead text-light-emphasis">
+                    Buscá cualquier película y te mostramos su información y en qué plataformas
+                    podés verla de forma legal: suscripción, alquiler, compra o gratis.
+                </p>
+                <form action="{% url 'buscar' %}" method="GET" class="buscador-grande mt-4" role="search">
+                    <input type="search" name="q" class="form-control form-control-lg" placeholder="Ej.: El Padrino, Relatos salvajes, Barbie…" aria-label="Buscar película" required>
+                    <button class="btn btn-cine btn-lg" type="submit"><i class="bi bi-search"></i> Buscar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    {% if error %}
+        <div class="alert alert-warning mt-4">{{ error }}</div>
+    {% endif %}
+
+    {% if plataformas %}
+        <section class="mt-5">
+            <div class="d-flex justify-content-between align-items-end mb-3">
+                <h2 class="titulo-seccion">¿Qué hay en…?</h2>
+                <a href="{% url 'plataformas' %}" class="link-cine">Todas las plataformas <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="fila-logos">
+                {% for plat in plataformas %}
+                    <a href="{% url 'plataforma' plat.id %}" class="logo-plataforma {% if plat.id in mis_plataformas %}la-tengo{% endif %}" title="{{ plat.nombre }}">
+                        <img src="{{ plat.logo }}" alt="{{ plat.nombre }}" loading="lazy">
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="mt-5">
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <h2 class="titulo-seccion mb-0">Populares en Argentina</h2>
+            <a href="{% url 'catalogo' %}" class="link-cine">Catálogo completo con filtros <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+            {% for peli in peliculas %}
+                {% include '_tarjeta.html' with peli=peli %}
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if not user.is_authenticated %}
+        <section class="mt-5">
+            <div class="panel text-center">
+                <h2 class="titulo-seccion">Creá tu cuenta gratis</h2>
+                <p class="text-secondary">Marcá qué plataformas tenés y armá tu lista de películas para ver.</p>
+                <a href="{% url 'registrarse' %}" class="btn btn-cine">Registrarme</a>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

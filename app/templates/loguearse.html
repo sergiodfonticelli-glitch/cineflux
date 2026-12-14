@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Ingresar{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="panel">
+                <h1 class="titulo-seccion">Ingresar</h1>
+                <p class="text-secondary">Al ingresar, Django crea tu sesión y la guarda en la cookie <code>sessionid</code>.</p>
+
+                {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+
+                {# action vacío: envía a la misma dirección (conserva el ?next= si lo hay) #}
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-cine w-100 mt-2">Ingresar</button>
+                </form>
+
+                <p class="mt-3 mb-0 text-center">
+                    ¿No tenés cuenta? <a href="{% url 'registrarse' %}" class="link-cine">Registrate</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

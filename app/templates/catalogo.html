@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Catálogo{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <p class="etiqueta">Consulta a la API de TMDB</p>
+    <h1 class="titulo-seccion display-6">Catálogo de películas</h1>
+    <p class="text-secondary">
+        Ordená y filtrá por género, año, puntaje, idioma o plataforma.
+        {% if user.is_authenticated %}Con "Solo mis plataformas" ves lo que podés mirar con lo que ya pagás.{% endif %}
+    </p>
+
+    {% include '_filtros.html' %}
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    <div class="row row-cols-2 row-cols-md-4 row-cols-lg-6 g-3">
+        {% for peli in peliculas %}
+            {% include '_tarjeta.html' with peli=peli %}
+        {% empty %}
+            {% if not error %}
+                <div class="col-12"><div class="vacio">No hay películas con esos filtros. Probá sacando alguno.</div></div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% include '_paginacion.html' %}
+</section>
+{% endblock %}
