@@ -1,0 +1,23 @@
+# Entorno virtual
+venv/
+.venv/
+
+# Datos y secretos locales
+.env
+db.sqlite3
+
+# Archivos generados
+__pycache__/
+*.pyc
+staticfiles/
+log_*.txt
+*.log
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Paquetes
+*.zip
